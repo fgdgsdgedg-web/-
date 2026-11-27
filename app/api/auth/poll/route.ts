@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLoginChallenge, clearLoginChallenge, getUser, saveUser, addLog } from '@/lib/store';
-import { createSession, createAdminSession, adminTgId } from '@/lib/auth';
+import { createSession, createAdminSession } from '@/lib/auth';
 import { adminTgId as getAdminId } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
@@ -11,8 +11,6 @@ export async function GET(req: NextRequest) {
 
   const challenge = await getLoginChallenge(tgId);
   if (!challenge) {
-    // either approved (cleared) or expired — check if we have a pending flag
-    // We use a short-lived "approved" key
     const approved = await (await import('@/lib/redis')).redis('get', `login_ok:${tgId}`);
     if (approved === '1') {
       await (await import('@/lib/redis')).redis('del', `login_ok:${tgId}`);
@@ -38,7 +36,6 @@ export async function GET(req: NextRequest) {
         role: user.role ? JSON.stringify(user.role) : undefined
       });
 
-      // if this is the owner — also create admin session
       if (tgId === getAdminId()) {
         await createAdminSession(tgId);
         await addLog({ actor: 'owner', action: 'admin_login', meta: { tgId } });
@@ -51,6 +48,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'expired' });
   }
 
-  // still waiting
   return NextResponse.json({ pending: true });
 }
