@@ -27,9 +27,11 @@ export async function POST(req: NextRequest) {
       title: String(body.title || '').slice(0, 120),
       description: String(body.description || '').slice(0, 2000),
       price: Math.max(0, Number(body.price) || 0),
-      image: String(body.image || '').slice(0, 600000), // base64 or url
+      image: String(body.image || '').slice(0, 600000),
       instruction: String(body.instruction || '').slice(0, 4000),
       enabled: body.enabled !== false,
+      category: String(body.category || '').slice(0, 60),
+      stockStatus: ['in_stock', 'preorder', 'out'].includes(body.stockStatus) ? body.stockStatus : 'in_stock',
       createdAt: existing?.createdAt || Date.now(),
       updatedAt: Date.now(),
       sales: existing?.sales || 0
