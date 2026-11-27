@@ -1,0 +1,4 @@
+Build fix applied.
+adminTgId is exported from lib/auth.ts
+poll/route.ts imports it correctly.
+Redeploy from latest main, do NOT redeploy old failed commit cfea5cf.
