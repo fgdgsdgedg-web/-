@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth';
 import { getUser, getProduct, updateBalance, recordPurchase } from '@/lib/store';
+import { sendTelegram } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 
@@ -29,6 +30,11 @@ export async function POST(req: NextRequest) {
       await updateBalance(session.tgId, -price, session.tgId);
     }
     await recordPurchase(session.tgId, productId, price);
+
+    await sendTelegram(
+      session.tgId,
+      `✅ <b>Покупка</b>\n\nТовар: <b>${product.title}</b>\nЦена: ${price <= 0 ? 'бесплатно' : '$' + price}\n\n${(product.instruction || 'Спасибо!').slice(0, 500)}`
+    );
 
     return NextResponse.json({
       ok: true,
