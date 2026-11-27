@@ -8,6 +8,7 @@ const ADMIN_COOKIE = 'nw_admin';
 function secret() {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) {
+    // fallback only for local dev — in production MUST set SESSION_SECRET
     return new TextEncoder().encode('dev-only-change-me-32chars-min!!');
   }
   return new TextEncoder().encode(s);
@@ -54,6 +55,7 @@ export async function destroySession() {
   cookies().set(ADMIN_COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 });
 }
 
+/** Admin session — separate, short-lived, requires matching tgId from env */
 export async function createAdminSession(tgId: string) {
   const adminId = String(process.env.TELEGRAM_ADMIN_ID || '');
   if (!adminId || tgId !== adminId) return false;
@@ -90,6 +92,7 @@ export function getAdminIdFromEnv(): string {
   return String(process.env.TELEGRAM_ADMIN_ID || '');
 }
 
+/** Verify request comes from real browser session (no client secret storage) */
 export async function requireUser(): Promise<SessionUser> {
   const u = await getSession();
   if (!u) throw new Error('unauthorized');
@@ -100,7 +103,7 @@ export async function requireAdmin(): Promise<void> {
   if (!(await isAdmin())) throw new Error('forbidden');
 }
 
-/** Also available from lib/telegram — exported here so any import style works */
+/** Re-export for convenience (also in lib/telegram) */
 export function adminTgId(): string {
   return String(process.env.TELEGRAM_ADMIN_ID || '');
 }

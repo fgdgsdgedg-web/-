@@ -29,9 +29,19 @@ export type Product = {
   image?: string; // url or base64
   instruction: string; // shown after purchase
   enabled: boolean;
+  category?: string;
+  stockStatus?: 'in_stock' | 'preorder' | 'out';
   createdAt: number;
   updatedAt: number;
   sales: number;
+};
+
+export type Promo = {
+  code: string;
+  percent: number;
+  enabled: boolean;
+  maxUses?: number;
+  used?: number;
 };
 
 export type LogEntry = {
@@ -233,3 +243,37 @@ export async function clearLoginChallenge(tgId: string) {
 }
 
 export { hasRedis };
+
+// ─── Orders list for profile ─────────────────────────────
+
+export async function listOrders(tgId: string, limit = 50): Promise<any[]> {
+  const rows = await redis('lrange', `orders:${tgId}`, 0, limit - 1);
+  if (!Array.isArray(rows)) return [];
+  return rows.map((r: string) => {
+    try { return JSON.parse(r); } catch { return null; }
+  }).filter(Boolean);
+}
+
+// ─── Promos ──────────────────────────────────────────────
+
+export async function getPromos(): Promise<Record<string, any>> {
+  const raw = await redis('get', 'promos');
+  if (!raw) return {};
+  try { return JSON.parse(raw); } catch { return {}; }
+}
+
+export async function savePromos(promos: Record<string, any>) {
+  await redis('set', 'promos', JSON.stringify(promos));
+}
+
+export async function applyPromo(code: string): Promise<{ ok: boolean; percent?: number; error?: string }> {
+  const promos = await getPromos();
+  const key = code.toLowerCase().trim();
+  const p = promos[key];
+  if (!p || !p.enabled) return { ok: false, error: 'invalid' };
+  if (p.maxUses && (p.used || 0) >= p.maxUses) return { ok: false, error: 'exhausted' };
+  p.used = (p.used || 0) + 1;
+  promos[key] = p;
+  await savePromos(promos);
+  return { ok: true, percent: p.percent || 0 };
+}
