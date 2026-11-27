@@ -1,68 +1,108 @@
-# NightWave Market
+# Furry Market
 
-Чистый цифровой маркет с Telegram-входом, серверным балансом и современной админкой.
+Цифровой маркет: Telegram-вход, серверный баланс, скрытая админка, CRUD товаров с фото.
 
-## Стек
+Домен: **furry-market.new.tg**
 
-- Next.js 14 (App Router) + TypeScript + Tailwind
-- Upstash Redis (бесплатная БД)
-- Telegram Bot (вход + подтверждения)
-- JWT-сессии (httpOnly cookies, без localStorage)
+---
 
-## Быстрый старт (Vercel)
+## Почему нет .html файлов?
 
-### 1. Environment Variables (Vercel → Project → Settings → Environment Variables)
+Это **Next.js** (React). Страницы пишутся как `.tsx`, а HTML генерируется на сервере/при билде.
+Так безопаснее: нет открытого исходника админки в статике.
 
-| Переменная | Обязательно | Описание |
-|------------|-------------|----------|
-| `TELEGRAM_BOT_TOKEN` | да | токен от @BotFather |
-| `TELEGRAM_ADMIN_ID` | да | твой числовой Telegram ID (`7565340953`) — **только здесь, нигде в коде** |
-| `TELEGRAM_WEBHOOK_SECRET` | рекомендуется | случайная строка 32+ символов |
-| `SESSION_SECRET` | да | случайная строка ≥ 32 символов (для JWT) |
-| `UPSTASH_REDIS_REST_URL` | да | из Upstash |
-| `UPSTASH_REDIS_REST_TOKEN` | да | из Upstash |
+---
 
-### 2. Upstash Redis (бесплатно)
+## Environment Variables (Vercel)
 
-1. https://upstash.com → Create Database → Redis
-2. Скопируй REST URL и TOKEN в Vercel
+Project → Settings → Environment Variables → Add для Production + Preview.
 
-### 3. Telegram Bot
+| Переменная | Откуда взять | Пример |
+|------------|--------------|--------|
+| TELEGRAM_BOT_TOKEN | @BotFather → /newbot → токен | 7123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw |
+| TELEGRAM_ADMIN_ID | твой числовой ID (@userinfobot) | 7565340953 |
+| TELEGRAM_WEBHOOK_SECRET | придумай сам, 32+ символов | Nw7kP2mX9qR4vL8wZ1bE6hF3jA5cD0s |
+| SESSION_SECRET | придумай сам, 32+ символов | K9mX2pL7qR4vN8wZ1bE6hF3jA5cD0sT |
+| UPSTASH_REDIS_REST_URL | upstash.com → Redis → REST URL | https://eu1-xxx.upstash.io |
+| UPSTASH_REDIS_REST_TOKEN | там же → REST TOKEN | AXxxx... |
 
-1. @BotFather → /newbot → получи токен
-2. После деплоя один раз вызови (подставь TOKEN, DOMAIN, SECRET):
-
-```
-https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<твой-домен>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
-```
-
-### 4. Деплой
+### Как сгенерировать секрет 32+ символов
 
 ```bash
-# или просто Import GitHub repo в Vercel
-vercel
+openssl rand -hex 24
 ```
 
-Node: в `package.json` стоит `"engines": { "node": "22.x" }`.
+Или любая длинная случайная строка из букв и цифр.
 
-## Безопасность
+**Важно:** TELEGRAM_ADMIN_ID и секреты — только в Vercel, нигде в коде.
 
-- Админ определяется **только** по `TELEGRAM_ADMIN_ID` из env
-- Сессии — signed JWT в httpOnly cookie (не localStorage)
-- Баланс меняется только на сервере
+---
+
+## Upstash (бесплатная БД)
+
+1. https://console.upstash.com → Create Database → Redis
+2. Скопируй UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN
+3. Вставь в Vercel env
+
+---
+
+## Telegram Bot
+
+1. @BotFather → /newbot → получи TOKEN
+2. После деплоя один раз открой в браузере:
+
+```
+https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://furry-market.new.tg/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
+```
+
+Ответ: {"ok":true,...}
+
+3. Напиши боту /start
+
+---
+
+## Админка
+
+- Путь /admin скрыт: чужим отдаётся 404
+- Вход: сайт → Войти → свой User ID → подтвердить в боте → вкладка Админ
+- Баланс, баны, товары — только сервер
+
+---
+
+## Деплой
+
+1. Import GitHub repo fgdgsdgedg-web/nightwave-market в Vercel
+2. Добавь все env
+3. Deploy
+4. Домен furry-market.new.tg
+5. Webhook бота
+
+Node: 22.x
+
+---
+
+## Защита уже есть
+
+- Админ только по env TELEGRAM_ADMIN_ID
+- JWT httpOnly cookie
+- /admin → 404 для чужих
+- Баланс только серверный
+- Rate-limit track
 - Логи append-only
-- Rate-limit и проверка подписей можно расширять
+- Секреты не в клиенте
 
-## Структура
+## Усилить ещё
 
-- `/` — каталог
-- `/login` — вход через TG
-- `/profile` — профиль, баланс, ник
-- `/top` — топ пользователей
-- `/admin` — панель (только владельцу)
-- `/api/*` — серверные роуты
+- Cloudflare Turnstile на логин
+- 2FA через TG на бан/баланс
+- HMAC на API
+- Алерты в TG
 
-## Дальше
+## Идеи для маркета
 
-Админка (CRUD товаров, пользователи, баны, роли, логи, крипта) — в следующих коммитах.  
-Базовая инфраструктура (auth, store, fingerprint, balance) уже готова.
+- Промокоды
+- Отзывы
+- Категории
+- История покупок
+- Рефералка
+- Уведомление в TG после покупки

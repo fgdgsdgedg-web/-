@@ -20,7 +20,7 @@ export function Header({ nick, isAdmin }: { nick?: string; isAdmin?: boolean }) 
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600/20 text-purple-400 shadow-glow-sm">
             <span className="text-sm font-bold">NW</span>
           </div>
-          <span className="hidden text-sm font-semibold tracking-wide sm:inline">NightWave</span>
+          <span className="hidden text-sm font-semibold tracking-wide sm:inline">Furry</span>
         </Link>
 
         <nav className="flex items-center gap-1">
