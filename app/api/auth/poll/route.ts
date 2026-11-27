@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLoginChallenge, clearLoginChallenge, getUser, saveUser, addLog } from '@/lib/store';
-import { createSession, createAdminSession } from '@/lib/auth';
-import { adminTgId as getAdminId } from '@/lib/telegram';
+import { createSession, createAdminSession, adminTgId } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
@@ -36,14 +35,14 @@ export async function GET(req: NextRequest) {
         role: user.role ? JSON.stringify(user.role) : undefined
       });
 
-      if (tgId === getAdminId()) {
+      if (tgId === adminTgId()) {
         await createAdminSession(tgId);
         await addLog({ actor: 'owner', action: 'admin_login', meta: { tgId } });
       } else {
         await addLog({ actor: tgId, action: 'user_login', meta: { tgId } });
       }
 
-      return NextResponse.json({ ok: true, isAdmin: tgId === getAdminId() });
+      return NextResponse.json({ ok: true, isAdmin: tgId === adminTgId() });
     }
     return NextResponse.json({ error: 'expired' });
   }
